@@ -251,10 +251,12 @@ const LOVE_STORY_BEATS = [
 (() => {
   const body = document.body;
   const app = document.getElementById("app");
+  const cameraRig = document.getElementById("camera-rig");
   const sceneryCanvas = document.getElementById("scenery-canvas");
   const sceneryCtx = sceneryCanvas.getContext("2d", { alpha: true });
   const fxCanvas = document.getElementById("fx-canvas");
   const fxCtx = fxCanvas.getContext("2d", { alpha: true });
+  const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
 
   const entryGate = document.getElementById("entry-gate");
   const entrySubtitle = document.getElementById("entry-subtitle");
@@ -608,10 +610,9 @@ const LOVE_STORY_BEATS = [
       const outScale = Number.isFinite(cam.scale + cam.recoilScale) ? cam.scale + cam.recoilScale : 1;
       const outRot = Number.isFinite(cam.rot + driftRot) ? cam.rot + driftRot : 0;
 
-      document.documentElement.style.setProperty("--cam-x", `${outX.toFixed(2)}px`);
-      document.documentElement.style.setProperty("--cam-y", `${outY.toFixed(2)}px`);
-      document.documentElement.style.setProperty("--cam-scale", outScale.toFixed(4));
-      document.documentElement.style.setProperty("--cam-rot", `${outRot.toFixed(3)}deg`);
+      if (cameraRig) {
+        cameraRig.style.transform = `translate3d(${outX.toFixed(2)}px, ${outY.toFixed(2)}px, 0) scale(${outScale.toFixed(4)}) rotate(${outRot.toFixed(3)}deg)`;
+      }
     }
 
     return {
@@ -677,7 +678,8 @@ const LOVE_STORY_BEATS = [
 
     function init(w, h) {
       props.length = 0;
-      const initialCount = Math.min(CONFIG.maxRomanticProps, 18);
+      const cap = isMobile ? Math.min(12, CONFIG.maxRomanticProps) : CONFIG.maxRomanticProps;
+      const initialCount = Math.min(cap, isMobile ? 10 : 18);
       for (let i = 0; i < initialCount; i++) {
         props.push(createProp(w, h, false));
       }
@@ -825,8 +827,9 @@ const LOVE_STORY_BEATS = [
     }
 
     function updateAndRender(ctx, w, h, dtMs) {
+      const maxProps = isMobile ? Math.min(12, CONFIG.maxRomanticProps) : CONFIG.maxRomanticProps;
       spawnAcc += dtMs;
-      if (spawnAcc > 420 && props.length < CONFIG.maxRomanticProps) {
+      if (spawnAcc > (isMobile ? 650 : 420) && props.length < maxProps) {
         spawnAcc = 0;
         props.push(createProp(w, h, true));
       }
@@ -848,11 +851,6 @@ const LOVE_STORY_BEATS = [
         }
 
         const scale = 0.9 + 0.14 * Math.sin(p.pulsePhase);
-        if (p.bokeh) {
-          ctx.save();
-          ctx.shadowColor = `rgba(${p.color}, 0.55)`;
-          ctx.shadowBlur = 12;
-        }
 
         if (p.kind === "rose") drawRose(ctx, p, scale);
         else if (p.kind === "petal") drawPetal(ctx, p, scale);
@@ -860,10 +858,6 @@ const LOVE_STORY_BEATS = [
         else if (p.kind === "ribbon") drawRibbon(ctx, p, scale);
         else if (p.kind === "envelope") drawEnvelope(ctx, p, scale);
         else drawSparkle(ctx, p, scale);
-
-        if (p.bokeh) {
-          ctx.restore();
-        }
       }
     }
 
@@ -876,7 +870,7 @@ const LOVE_STORY_BEATS = [
 
   const LyricTriggerPropsEngine = (() => {
     const activeProps = [];
-    const MAX_ACTIVE_PROPS = 14;
+    const MAX_ACTIVE_PROPS = isMobile ? 6 : 12;
 
     function buildSVG(type) {
       if (type === "broken-heart") {
@@ -1148,9 +1142,14 @@ const LOVE_STORY_BEATS = [
     }
 
     function resize() {
-      gfx.dpr = Math.min(window.devicePixelRatio || 1, 2);
-      gfx.width = window.innerWidth;
-      gfx.height = window.innerHeight;
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      if (gfx.width > 0 && nextW === gfx.width && Math.abs(nextH - gfx.height) < 90) {
+        return;
+      }
+      gfx.dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      gfx.width = nextW;
+      gfx.height = nextH;
 
       [sceneryCanvas, fxCanvas].forEach((c) => {
         c.width = Math.floor(gfx.width * gfx.dpr);
@@ -1160,7 +1159,9 @@ const LOVE_STORY_BEATS = [
       sceneryCtx.setTransform(gfx.dpr, 0, 0, gfx.dpr, 0, 0);
       fxCtx.setTransform(gfx.dpr, 0, 0, gfx.dpr, 0, 0);
 
-      const targetCount = Math.min(125, Math.max(54, Math.floor((gfx.width * gfx.height) / 13500)));
+      const maxParticles = isMobile ? 45 : 85;
+      const minParticles = isMobile ? 28 : 48;
+      const targetCount = Math.min(maxParticles, Math.max(minParticles, Math.floor((gfx.width * gfx.height) / (isMobile ? 18000 : 14500))));
       if (gfx.particles.length === 0) {
         for (let i = 0; i < targetCount; i++) {
           gfx.particles.push(createParticle());
@@ -1225,7 +1226,10 @@ const LOVE_STORY_BEATS = [
     }
 
     function spawnStarExplosion(x, y, count, isDrop) {
-      const total = count || 56;
+      const maxSparks = isMobile ? 160 : 320;
+      const requested = isMobile ? Math.round((count || 48) * 0.6) : (count || 56);
+      const available = Math.max(0, maxSparks - gfx.sparks.length);
+      const total = Math.min(requested, available);
       const pointChoices = [4, 6, 8, 5, 0];
       for (let i = 0; i < total; i++) {
         const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.42;
@@ -1254,7 +1258,10 @@ const LOVE_STORY_BEATS = [
     }
 
     function spawnFallingStars(cx, cy, count) {
-      const total = count || 28;
+      const maxSparks = isMobile ? 160 : 320;
+      const requested = isMobile ? Math.round((count || 24) * 0.55) : (count || 28);
+      const available = Math.max(0, maxSparks - gfx.sparks.length);
+      const total = Math.min(requested, available);
       for (let i = 0; i < total; i++) {
         const spreadX = (Math.random() - 0.5) * (gfx.width * 0.42);
         const spreadY = (Math.random() - 0.5) * 80;
