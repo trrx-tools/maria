@@ -238,8 +238,8 @@ const LOVE_STORY_BEATS = [
   {
     type: "final",
     content: {
-      title: "Você me dá mais uma chance?",
-      subtitle: "A gente já tem história, já sabe o que funciona e o que machuca, então se você quiser tentar de novo, eu quero ir com calma, te ouvir mais e mostrar que da pra ser diferente."
+      title: "Vou te viver pra sempre, prometo.",
+      subtitle: "Aqui eu iria pedir mais uma chance, porém mudei de ideia por que já sei sua resposta, você não acredita que somos capazes de dar certo e tudo bem, saiba que eu te amo e que eu sempre vou amar, minha pequena."
     },
     duration: 24000,
     animation: "ripple-fade",
