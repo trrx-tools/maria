@@ -140,7 +140,6 @@ body.is-entry .app-shell {
   width: 100%;
   height: 100%;
   transform-origin: center center;
-  transform: translate3d(var(--cam-x), var(--cam-y), 0) scale(var(--cam-scale)) rotate(var(--cam-rot));
   will-change: transform;
 }
 
@@ -241,8 +240,7 @@ body.is-drop .god-rays-layer {
 .aura-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(115px);
-  opacity: 0.36;
+  opacity: 0.34;
   transition: transform 2.2s var(--ease-cinema), opacity 1.6s var(--ease-soft), background 2s var(--ease-soft);
   will-change: transform, opacity;
 }
@@ -252,7 +250,7 @@ body.is-drop .god-rays-layer {
   height: 62vmax;
   top: 6%;
   left: 10%;
-  background: radial-gradient(circle, var(--scene-primary) 0%, transparent 72%);
+  background: radial-gradient(circle, var(--scene-primary) 0%, rgba(255, 30, 77, 0.08) 38%, transparent 70%);
   transform: translate3d(calc(var(--px) * -0.45), calc(var(--py) * -0.45), 0);
 }
 
@@ -261,7 +259,7 @@ body.is-drop .god-rays-layer {
   height: 54vmax;
   bottom: 4%;
   right: 8%;
-  background: radial-gradient(circle, var(--scene-secondary) 0%, transparent 74%);
+  background: radial-gradient(circle, var(--scene-secondary) 0%, rgba(158, 11, 46, 0.08) 38%, transparent 70%);
   transform: translate3d(calc(var(--px) * 0.35), calc(var(--py) * 0.35), 0);
 }
 
@@ -271,7 +269,7 @@ body.is-drop .god-rays-layer {
   top: 50%;
   left: 50%;
   opacity: 0.2;
-  background: radial-gradient(circle, var(--scene-accent) 0%, var(--scene-glow) 45%, transparent 72%);
+  background: radial-gradient(circle, var(--scene-accent) 0%, var(--scene-glow) 35%, transparent 68%);
   transform: translate(-50%, -50%) scale(0.86);
 }
 
@@ -1591,6 +1589,15 @@ body.is-playing.is-idle .scene-counter {
 }
 
 @media (max-aspect-ratio: 3/4), (max-width: 768px) {
+  .god-rays-layer,
+  .grain-layer {
+    display: none;
+  }
+
+  .lyric-prop-svg {
+    filter: none;
+  }
+
   .lyrics-layer {
     padding: 1.25rem;
     padding-bottom: max(5.2rem, env(safe-area-inset-bottom, 1rem) + 4.4rem);
